@@ -1,6 +1,24 @@
-import type { ProductListResponse } from '../types/product'
+import type { Category, ProductListResponse } from '../types/product'
 import { apiRequest } from './client'
 
-export function getProducts(signal?: AbortSignal) {
-  return apiRequest<ProductListResponse>('/products?limit=0', signal)
+export async function getProducts(categories: string[] = [], signal?: AbortSignal) {
+  if (categories.length === 0) {
+    return apiRequest<ProductListResponse>('/products?limit=0', signal)
+  }
+
+  const responses = await Promise.all(
+    categories.map((category) =>
+      apiRequest<ProductListResponse>(
+        `/products/category/${encodeURIComponent(category)}?limit=0`,
+        signal,
+      ),
+    ),
+  )
+  const products = responses.flatMap((response) => response.products)
+
+  return { products, total: products.length, skip: 0, limit: products.length }
+}
+
+export function getCategories(signal?: AbortSignal) {
+  return apiRequest<Category[]>('/products/categories', signal)
 }

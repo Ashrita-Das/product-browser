@@ -16,3 +16,9 @@ export interface ProductListResponse {
   skip: number
   limit: number
 }
+
+export interface Category {
+  slug: string
+  name: string
+  url: string
+}
