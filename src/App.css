@@ -13,6 +13,10 @@
   backdrop-filter: blur(16px);
 }
 
+.skip-link { background: var(--ink); border-radius: 0 0 8px 0; color: white; left: 0; padding: 0.75rem 1rem; position: fixed; top: 0; transform: translateY(-120%); transition: transform 120ms ease; z-index: 100; }
+.skip-link:focus { transform: translateY(0); }
+main:focus { outline: none; }
+
 .header-search {
   align-items: center;
   background: var(--surface);

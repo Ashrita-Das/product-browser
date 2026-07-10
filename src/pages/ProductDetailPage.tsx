@@ -18,7 +18,7 @@ export function ProductDetailPage() {
   return (
     <>
       <Header />
-      <main className="detail-page">
+      <main className="detail-page" id="main-content" tabIndex={-1}>
         <button className="back-button" type="button" onClick={() => navigate(from)}>
           ← Back to products
         </button>

@@ -21,6 +21,7 @@ export function useProduct(id?: string) {
       setState({ product: null, isLoading: false, error: 'This product does not exist.' })
       return
     }
+    const productId = id
 
     const controller = new AbortController()
 
@@ -28,7 +29,7 @@ export function useProduct(id?: string) {
       setState({ product: null, isLoading: true, error: null })
 
       try {
-        const product = await getProduct(id as string, controller.signal)
+        const product = await getProduct(productId, controller.signal)
         setState({ product, isLoading: false, error: null })
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return

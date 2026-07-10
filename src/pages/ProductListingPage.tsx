@@ -8,6 +8,7 @@ import { ProductGrid } from '../components/ProductGrid'
 import { useCategories } from '../hooks/useCategories'
 import { useProducts } from '../hooks/useProducts'
 import { filterProducts } from '../utils/filterProducts'
+import { clampPage, getTotalPages, paginateItems } from '../utils/pagination'
 
 function parsePrice(value: string) {
   if (value === '') return null
@@ -62,14 +63,9 @@ export function ProductListingPage() {
     [products, minPrice, maxPrice, selectedRatings, selectedBrands, searchQuery, priceError],
   )
   const requestedPage = Number(searchParams.get('page') ?? '1')
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize))
-  const currentPage = Number.isInteger(requestedPage)
-    ? Math.min(Math.max(requestedPage, 1), totalPages)
-    : 1
-  const visibleProducts = filteredProducts.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  )
+  const totalPages = getTotalPages(filteredProducts.length, pageSize)
+  const currentPage = clampPage(requestedPage, totalPages)
+  const visibleProducts = paginateItems(filteredProducts, currentPage, pageSize)
 
   useEffect(() => {
     if (!isFiltersOpen) return
@@ -164,7 +160,7 @@ export function ProductListingPage() {
   return (
     <>
       <Header />
-      <main>
+      <main id="main-content" tabIndex={-1}>
 
         <div className="catalogue-layout">
           <button className="mobile-filter-trigger" type="button" onClick={() => setIsFiltersOpen(true)}>

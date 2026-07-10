@@ -5,11 +5,14 @@ import './App.css'
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<ProductListingPage />} />
-      <Route path="/product/:id" element={<ProductDetailPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <Routes>
+        <Route path="/" element={<ProductListingPage />} />
+        <Route path="/product/:id" element={<ProductDetailPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   )
 }
 
