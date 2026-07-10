@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ErrorState } from '../components/ErrorState'
 import { FilterSidebar } from '../components/FilterSidebar'
@@ -17,6 +17,7 @@ function parsePrice(value: string) {
 
 export function ProductListingPage() {
   const pageSize = 12
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedCategories = useMemo(() => {
     const categories = searchParams.get('categories')
@@ -26,6 +27,7 @@ export function ProductListingPage() {
   }, [searchParams])
   const minPriceValue = searchParams.get('minPrice') ?? ''
   const maxPriceValue = searchParams.get('maxPrice') ?? ''
+  const searchQuery = searchParams.get('q') ?? ''
   const selectedRatings = useMemo<string[]>(() => {
     const ratings = searchParams.get('ratings') ?? searchParams.get('rating') ?? ''
     return ratings.split(',').filter((rating) => rating === '3' || rating === '4')
@@ -55,8 +57,9 @@ export function ProductListingPage() {
           maxPrice,
           ratings: selectedRatings.map(Number),
           brands: selectedBrands,
+          query: searchQuery,
         }),
-    [products, minPrice, maxPrice, selectedRatings, selectedBrands, priceError],
+    [products, minPrice, maxPrice, selectedRatings, selectedBrands, searchQuery, priceError],
   )
   const requestedPage = Number(searchParams.get('page') ?? '1')
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize))
@@ -67,6 +70,22 @@ export function ProductListingPage() {
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   )
+
+  useEffect(() => {
+    if (!isFiltersOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setIsFiltersOpen(false)
+    }
+
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [isFiltersOpen])
 
   function updateParam(name: string, value: string) {
     setSearchParams((current) => {
@@ -148,23 +167,41 @@ export function ProductListingPage() {
       <main>
 
         <div className="catalogue-layout">
-          <FilterSidebar
-            categories={categoriesState.categories}
-            categoriesError={categoriesState.error}
-            categoriesLoading={categoriesState.isLoading}
-            selectedCategories={selectedCategories}
-            minPrice={minPriceValue}
-            maxPrice={maxPriceValue}
-            selectedRatings={selectedRatings}
-            brands={brands}
-            selectedBrands={selectedBrands}
-            priceError={priceError}
-            onCategoryToggle={handleCategoryToggle}
-            onPriceApply={handlePriceApply}
-            onRatingToggle={handleRatingToggle}
-            onBrandToggle={handleBrandToggle}
-            onClear={clearFilters}
-          />
+          <button className="mobile-filter-trigger" type="button" onClick={() => setIsFiltersOpen(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+            Filters
+          </button>
+
+          <div className={`filter-drawer${isFiltersOpen ? ' open' : ''}`}>
+            <FilterSidebar
+              categories={categoriesState.categories}
+              categoriesError={categoriesState.error}
+              categoriesLoading={categoriesState.isLoading}
+              selectedCategories={selectedCategories}
+              minPrice={minPriceValue}
+              maxPrice={maxPriceValue}
+              selectedRatings={selectedRatings}
+              brands={brands}
+              selectedBrands={selectedBrands}
+              priceError={priceError}
+              onCategoryToggle={handleCategoryToggle}
+              onPriceApply={handlePriceApply}
+              onRatingToggle={handleRatingToggle}
+              onBrandToggle={handleBrandToggle}
+              onClear={clearFilters}
+              onClose={() => setIsFiltersOpen(false)}
+            />
+          </div>
+          {isFiltersOpen && (
+            <button
+              className="filter-backdrop"
+              type="button"
+              aria-label="Close filters"
+              onClick={() => setIsFiltersOpen(false)}
+            />
+          )}
 
           <div className="catalogue-results">
             {error ? (

@@ -26,3 +26,10 @@ export function getCategories(signal?: AbortSignal) {
 export function getProduct(id: string, signal?: AbortSignal) {
   return apiRequest<Product>(`/products/${encodeURIComponent(id)}`, signal)
 }
+
+export function searchProducts(query: string, signal?: AbortSignal) {
+  return apiRequest<ProductListResponse>(
+    `/products/search?q=${encodeURIComponent(query)}&limit=6`,
+    signal,
+  )
+}

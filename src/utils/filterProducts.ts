@@ -5,6 +5,7 @@ interface ProductFilters {
   maxPrice: number | null
   ratings: number[]
   brands: string[]
+  query: string
 }
 
 export function filterProducts(products: Product[], filters: ProductFilters) {
@@ -17,7 +18,15 @@ export function filterProducts(products: Product[], filters: ProductFilters) {
     const matchesBrand =
       filters.brands.length === 0 ||
       (product.brand !== undefined && filters.brands.includes(product.brand))
+    const normalizedQuery = filters.query.trim().toLowerCase()
+    const searchableText = [
+      product.title,
+      product.description,
+      product.brand ?? '',
+      product.category.replaceAll('-', ' '),
+    ].join(' ').toLowerCase()
+    const matchesQuery = normalizedQuery === '' || searchableText.includes(normalizedQuery)
 
-    return matchesMin && matchesMax && matchesRating && matchesBrand
+    return matchesMin && matchesMax && matchesRating && matchesBrand && matchesQuery
   })
 }
