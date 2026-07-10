@@ -9,6 +9,8 @@ interface ProductFilters {
 }
 
 export function filterProducts(products: Product[], filters: ProductFilters) {
+  const normalizedQuery = filters.query.trim().toLowerCase()
+
   return products.filter((product) => {
     const matchesMin = filters.minPrice === null || product.price >= filters.minPrice
     const matchesMax = filters.maxPrice === null || product.price <= filters.maxPrice
@@ -18,7 +20,6 @@ export function filterProducts(products: Product[], filters: ProductFilters) {
     const matchesBrand =
       filters.brands.length === 0 ||
       (product.brand !== undefined && filters.brands.includes(product.brand))
-    const normalizedQuery = filters.query.trim().toLowerCase()
     const searchableText = [
       product.title,
       product.description,
