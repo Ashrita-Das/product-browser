@@ -17,6 +17,7 @@ interface FilterSidebarProps {
   onRatingToggle: (value: string) => void
   onBrandToggle: (brand: string) => void
   onClear: () => void
+  onClose?: () => void
 }
 
 export function FilterSidebar({
@@ -35,6 +36,7 @@ export function FilterSidebar({
   onRatingToggle,
   onBrandToggle,
   onClear,
+  onClose,
 }: FilterSidebarProps) {
   const [draftMinPrice, setDraftMinPrice] = useState(minPrice)
   const [draftMaxPrice, setDraftMaxPrice] = useState(maxPrice)
@@ -58,7 +60,14 @@ export function FilterSidebar({
     <aside className="filter-sidebar" aria-label="Product filters">
       <div className="filter-header">
         <h2>Filters</h2>
-        <button type="button" onClick={onClear} disabled={!hasFilters}>Clear all</button>
+        <div className="filter-header-actions">
+          <button type="button" onClick={onClear} disabled={!hasFilters}>Clear all</button>
+          {onClose && (
+            <button className="filter-close-button" type="button" onClick={onClose} aria-label="Close filters">
+              ×
+            </button>
+          )}
+        </div>
       </div>
 
       <details className="filter-accordion" open>

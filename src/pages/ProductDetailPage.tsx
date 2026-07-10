@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ErrorState } from '../components/ErrorState'
 import { Header } from '../components/Header'
+import { StarRating } from '../components/StarRating'
 import { useProduct } from '../hooks/useProduct'
 
 interface DetailLocationState {
@@ -39,13 +40,11 @@ export function ProductDetailPage() {
               <img src={product.images[0] ?? product.thumbnail} alt={product.title} />
             </div>
             <div className="detail-copy">
-              <p className="eyebrow">{product.category.replaceAll('-', ' ')}</p>
+              <p className="eyebrow">{product.brand}</p>
               <h1>{product.title}</h1>
               <div className="detail-summary">
                 <strong>${product.price.toFixed(2)}</strong>
-                <span aria-label={`${product.rating} out of 5 stars`}>
-                  <span className="filter-star" aria-hidden="true">★</span> {product.rating.toFixed(1)}
-                </span>
+                <StarRating rating={product.rating} />
               </div>
               <p className="detail-description">{product.description}</p>
               <dl className="product-facts">

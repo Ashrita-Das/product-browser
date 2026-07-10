@@ -28,7 +28,9 @@ export function ProductCard({ product }: ProductCardProps) {
         </span>
       </div>
       <div className="product-card-body">
-        {product.brand && <p className="product-brand">{product.brand}</p>}
+        <p className="product-brand" aria-hidden={!product.brand}>
+          {product.brand ?? '\u00A0'}
+        </p>
         <h2>{product.title}</h2>
         <div className="product-meta">
           <strong>${product.price.toFixed(2)}</strong>
