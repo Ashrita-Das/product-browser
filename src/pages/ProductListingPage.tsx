@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ErrorState } from '../components/ErrorState'
 import { FilterSidebar } from '../components/FilterSidebar'
 import { Header } from '../components/Header'
+import { Pagination } from '../components/Pagination'
 import { ProductGrid } from '../components/ProductGrid'
 import { useCategories } from '../hooks/useCategories'
 import { useProducts } from '../hooks/useProducts'
@@ -15,6 +16,7 @@ function parsePrice(value: string) {
 }
 
 export function ProductListingPage() {
+  const pageSize = 12
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedCategories = useMemo(() => {
     const categories = searchParams.get('categories')
@@ -55,6 +57,15 @@ export function ProductListingPage() {
           brands: selectedBrands,
         }),
     [products, minPrice, maxPrice, selectedRatings, selectedBrands, priceError],
+  )
+  const requestedPage = Number(searchParams.get('page') ?? '1')
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize))
+  const currentPage = Number.isInteger(requestedPage)
+    ? Math.min(Math.max(requestedPage, 1), totalPages)
+    : 1
+  const visibleProducts = filteredProducts.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   )
 
   function updateParam(name: string, value: string) {
@@ -121,21 +132,20 @@ export function ProductListingPage() {
     setSearchParams({})
   }
 
+  function handlePageChange(page: number) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      if (page === 1) next.delete('page')
+      else next.set('page', String(page))
+      return next
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <>
       <Header />
       <main>
-        <section className="catalogue-heading">
-          <div>
-            <p className="eyebrow">Curated catalogue</p>
-            <h1>Products</h1>
-          </div>
-          {!isLoading && !error && (
-            <p className="result-count" aria-live="polite">
-              {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
-            </p>
-          )}
-        </section>
 
         <div className="catalogue-layout">
           <FilterSidebar
@@ -165,7 +175,16 @@ export function ProductListingPage() {
                 <p>{priceError ?? 'Try clearing or adjusting your filters.'}</p>
               </section>
             ) : (
-              <ProductGrid products={filteredProducts} isLoading={isLoading} />
+              <>
+                <ProductGrid products={visibleProducts} isLoading={isLoading} />
+                {!isLoading && (
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                  />
+                )}
+              </>
             )}
           </div>
         </div>

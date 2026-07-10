@@ -1,4 +1,4 @@
-import type { Category, ProductListResponse } from '../types/product'
+import type { Category, Product, ProductListResponse } from '../types/product'
 import { apiRequest } from './client'
 
 export async function getProducts(categories: string[] = [], signal?: AbortSignal) {
@@ -21,4 +21,8 @@ export async function getProducts(categories: string[] = [], signal?: AbortSigna
 
 export function getCategories(signal?: AbortSignal) {
   return apiRequest<Category[]>('/products/categories', signal)
+}
+
+export function getProduct(id: string, signal?: AbortSignal) {
+  return apiRequest<Product>(`/products/${encodeURIComponent(id)}`, signal)
 }
