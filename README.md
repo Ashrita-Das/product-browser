@@ -1,6 +1,6 @@
 # Shop Now
 
-A responsive product listing and detail application built for the Leegality Frontend Engineer assessment. It uses [DummyJSON](https://dummyjson.com/docs/products) as its read-only backend and supports combined filtering, search suggestions, pagination, and state-preserving navigation.
+A responsive product listing and detail application. It uses [DummyJSON](https://dummyjson.com/docs/products) as its read-only backend and supports combined filtering, search suggestions, pagination, and state-preserving navigation.
 
 ## Features
 
