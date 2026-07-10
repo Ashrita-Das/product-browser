@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom'
 import type { Product } from '../types/product'
 
 interface ProductCardProps {
@@ -5,8 +6,16 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const location = useLocation()
+
   return (
-    <article className="product-card">
+    <Link
+      className="product-card-link"
+      to={`/product/${product.id}`}
+      state={{ from: `${location.pathname}${location.search}` }}
+      aria-label={`View ${product.title}`}
+    >
+      <article className="product-card">
       <div className="product-image-wrap">
         <img
           className="product-image"
@@ -25,6 +34,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <strong>${product.price.toFixed(2)}</strong>
         </div>
       </div>
-    </article>
+      </article>
+    </Link>
   )
 }
