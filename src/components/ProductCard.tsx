@@ -14,15 +14,15 @@ export function ProductCard({ product }: ProductCardProps) {
           alt={product.title}
           loading="lazy"
         />
+        <span className="image-rating" aria-label={`${product.rating} out of 5 stars`}>
+          <span aria-hidden="true">★</span> {product.rating.toFixed(1)}
+        </span>
       </div>
       <div className="product-card-body">
-        <p className="product-category">{product.category.replaceAll('-', ' ')}</p>
+        {product.brand && <p className="product-brand">{product.brand}</p>}
         <h2>{product.title}</h2>
         <div className="product-meta">
           <strong>${product.price.toFixed(2)}</strong>
-          <span className="rating" aria-label={`${product.rating} out of 5 stars`}>
-            <span aria-hidden="true">★</span> {product.rating.toFixed(1)}
-          </span>
         </div>
       </div>
     </article>

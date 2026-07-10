@@ -8,7 +8,8 @@ interface ProductsState {
   error: string | null
 }
 
-export function useProducts() {
+export function useProducts(categories: string[] = []) {
+  const categoriesKey = categories.join(',')
   const [requestKey, setRequestKey] = useState(0)
   const [state, setState] = useState<ProductsState>({
     products: [],
@@ -23,7 +24,8 @@ export function useProducts() {
       setState((current) => ({ ...current, isLoading: true, error: null }))
 
       try {
-        const response = await getProducts(controller.signal)
+        const selectedCategories = categoriesKey ? categoriesKey.split(',') : []
+        const response = await getProducts(selectedCategories, controller.signal)
         setState({ products: response.products, isLoading: false, error: null })
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return
@@ -38,7 +40,7 @@ export function useProducts() {
 
     void loadProducts()
     return () => controller.abort()
-  }, [requestKey])
+  }, [categoriesKey, requestKey])
 
   const retry = useCallback(() => setRequestKey((key) => key + 1), [])
 
